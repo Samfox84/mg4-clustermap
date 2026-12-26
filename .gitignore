@@ -1,0 +1,6 @@
+build/
+keys/*.p12
+keys/*.pem
+tools/aapt2
+tools/*.jar
+*.apk

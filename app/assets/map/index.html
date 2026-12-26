@@ -1,0 +1,41 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link rel="stylesheet" href="leaflet.css">
+<script src="leaflet.js"></script>
+<style>
+  html,body,#map{ height:100%; margin:0; background:#0E1114; }
+  .leaflet-container{ background:#0E1114; }
+  /* dark, calm styling of the OSM raster tiles */
+  .leaflet-tile{ filter:invert(1) hue-rotate(185deg) brightness(.82) contrast(.9) saturate(.55); }
+  .leaflet-control-zoom,.leaflet-control-attribution{ display:none !important; }
+  .me{ width:24px; height:24px; border-radius:50%; background:#2F80FF; border:3px solid #fff; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<script>
+  var map = L.map('map', { zoomControl:false, attributionControl:false, fadeAnimation:false }).setView([51.5,-0.12], 16);
+
+  // Offline raster tiles first (app/assets/map/tiles/{z}/{x}/{y}.png), online OSM as fallback underneath.
+  var online  = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19 });
+  var offline = L.tileLayer('tiles/{z}/{x}/{y}.png', { minZoom:9, maxZoom:18, errorTileUrl:'' });
+  online.addTo(map);
+  offline.addTo(map);   // sits on top; where offline tiles exist they win, elsewhere online shows through
+
+  var icon = L.divIcon({ className:'', html:'<div class="me"></div>', iconSize:[24,24], iconAnchor:[12,12] });
+  var me = L.marker([51.5,-0.12], { icon:icon, interactive:false }).addTo(map);
+
+  var first = true;
+  // Called from Android every GPS update.
+  window.setPos = function(lat, lon){
+    var ll = [lat, lon];
+    me.setLatLng(ll);
+    if(first){ map.setView(ll, 16, { animate:false }); first=false; }
+    else { map.panTo(ll, { animate:false }); }
+  };
+</script>
+</body>
+</html>

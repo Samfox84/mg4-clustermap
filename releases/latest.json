@@ -1,0 +1,1 @@
+{ "version": "1.0.0", "apk": "releases/ClusterMap-1.0.0.apk", "notes": "First build: background service shows a full-screen map + live GPS marker on the cluster." }
