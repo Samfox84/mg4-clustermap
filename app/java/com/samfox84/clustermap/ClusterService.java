@@ -79,7 +79,7 @@ public class ClusterService extends Service {
     private void startLocation() {
         ensurePermission("android.permission.ACCESS_FINE_LOCATION");
         try {
-            for (String p : new String[]{ LocationManager.GPS_PROVIDER, LocationManager.FUSED_PROVIDER, LocationManager.NETWORK_PROVIDER }) {
+            for (String p : new String[]{ LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER }) {
                 if (!lm.getAllProviders().contains(p)) continue;
                 Location last = lm.getLastKnownLocation(p);
                 if (last != null) onLoc(last);

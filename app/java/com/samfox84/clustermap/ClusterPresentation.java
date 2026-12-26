@@ -22,7 +22,6 @@ public class ClusterPresentation extends Presentation {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
-        getWindow().setType(WindowManager.LayoutParams.TYPE_PRESENTATION);
         web = new WebView(getContext());
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
