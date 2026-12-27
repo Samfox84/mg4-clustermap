@@ -57,6 +57,20 @@ public class ClusterService extends Service {
         }
     };
 
+    private int lastClusterId = -1;
+    private final Handler hb = new Handler(Looper.getMainLooper());
+    private final Runnable hbTick = new Runnable() {
+        public void run() {
+            try {
+                boolean showing = presentation != null && presentation.isShowing();
+                boolean ready = presentation != null && presentation.pageReady;
+                String st = presentation != null ? presentation.lastStatus() : "-";
+                RemoteLog.post("hb pres=" + showing + " disp=" + lastClusterId + " ready=" + ready + " fix=" + haveFix + " st=" + st);
+            } catch (Throwable ignored) {}
+            hb.postDelayed(this, 10000L);   // live heartbeat every 10s
+        }
+    };
+
     @Override
     public void onCreate() {
         super.onCreate();
@@ -71,6 +85,7 @@ public class ClusterService extends Service {
         startLocation();
         showOnCluster();
         ota.post(otaTick);                            // first check now, then every 15 min
+        hb.post(hbTick);                              // live diagnostics heartbeat
     }
 
     /**
@@ -163,6 +178,7 @@ public class ClusterService extends Service {
             presentation = new ClusterPresentation(this, cluster, url, boot);
             presentation.onReady = new Runnable() { public void run() { if (haveFix && presentation != null) presentation.setPos(lastLat, lastLon, lastSpd, lastBrg); } };
             presentation.show();
+            lastClusterId = cluster.getDisplayId();
             rep.append("RESULT: Presentation.show() on display ").append(cluster.getDisplayId()).append(" OK\n");
             Log.i(TAG, "map shown on cluster display " + cluster.getDisplayId());
         } catch (Throwable t) {
@@ -258,6 +274,7 @@ public class ClusterService extends Service {
     @Override
     public void onDestroy() {
         ota.removeCallbacks(otaTick);
+        hb.removeCallbacks(hbTick);
         try { dm.unregisterDisplayListener(displayListener); } catch (Throwable ignored) {}
         try { lm.removeUpdates(locListener); } catch (Throwable ignored) {}
         if (presentation != null) { try { presentation.dismiss(); } catch (Throwable ignored) {} }

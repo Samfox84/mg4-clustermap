@@ -117,6 +117,9 @@ public class ClusterPresentation extends Presentation {
         setContentView(root);
     }
 
+    /** Latest page status line, for the service heartbeat. */
+    public String lastStatus() { return lastStatus; }
+
     private void setStatus(final String latest) {
         lastStatus = latest;
         if (status == null) return;
