@@ -1,1 +1,1 @@
-{ "version": "1.1.1", "apk": "releases/ClusterMap-1.1.1.apk", "notes": "Silent OTA self-update; resize nudge so the cluster map actually draws (fixes black screen); on-screen status line (map file, size, tile count, errors)." }
+{ "version": "1.1.2", "apk": "releases/ClusterMap-1.1.2.apk", "notes": "OTA now re-checks every 15 min (not just at launch), so a late WiFi join still updates. Writes a diagnostic to Download/clustermap-status.txt (displays seen + which chosen) and picks the cluster by its 1920x720 presentation signature." }
