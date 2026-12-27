@@ -175,6 +175,7 @@ public class ClusterService extends Service {
 
     /** Write the diagnostic to Download (openable in the car's file browser) and app files as a backup. */
     private void writeReport(String text) {
+        RemoteLog.post(text);   // and ship it to the web so it can be read back without touching the car
         File[] outs = {
             new File(new File(Environment.getExternalStorageDirectory(), "Download"), "clustermap-status.txt"),
             new File(getExternalFilesDir(null), "clustermap-status.txt")

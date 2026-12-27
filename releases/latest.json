@@ -1,1 +1,1 @@
-{ "version": "1.1.5", "apk": "releases/ClusterMap-1.1.5.apk", "notes": "Diagnostic: forces hardware acceleration on the cluster window, paints it green with a big label, map transparent on top — one glance shows whether the window renders and whether the WebView paints." }
+{ "version": "1.1.6", "apk": "releases/ClusterMap-1.1.6.apk", "notes": "Hardware acceleration forced on the cluster window (black-screen fix attempt). Normal dark look restored. Posts its own diagnostics to the web so faults can be read back without touching the car." }

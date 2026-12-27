@@ -65,7 +65,7 @@ public class ClusterPresentation extends Presentation {
             // WebView needs a hardware-accelerated window; a service-created Presentation may not get one by default.
             try { w.setFlags(WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED, WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED); } catch (Throwable ignored) {}
             try {
-                w.setBackgroundDrawable(new ColorDrawable(0xFF00AA00));  // DIAG: bright green — tells us the window renders
+                w.setBackgroundDrawable(new ColorDrawable(0xFF0E1114));
                 w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
                 w.setGravity(Gravity.FILL);
                 w.getDecorView().setPadding(0, 0, 0, 0);
@@ -76,7 +76,7 @@ public class ClusterPresentation extends Presentation {
         }
 
         FrameLayout root = new FrameLayout(getContext());
-        root.setBackgroundColor(0xFF00AA00);   // DIAG: green shows through if the WebView paints nothing
+        root.setBackgroundColor(0xFF0E1114);
 
         web = new WebView(getContext());
         WebSettings s = web.getSettings();
@@ -85,13 +85,16 @@ public class ClusterPresentation extends Presentation {
         s.setAllowFileAccess(true);
         s.setAllowFileAccessFromFileURLs(true);
         s.setAllowUniversalAccessFromFileURLs(true);
-        web.setBackgroundColor(0x00000000);    // DIAG: transparent so green shows if the map doesn't render
+        web.setBackgroundColor(0xFF0E1114);
         try { web.setLayerType(View.LAYER_TYPE_HARDWARE, null); } catch (Throwable ignored) {}
         web.setWebViewClient(new WebViewClient());
         web.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onConsoleMessage(ConsoleMessage m) {
                 Log.i(TAG, "web " + m.messageLevel() + ": " + m.message() + " @" + m.lineNumber());
-                if (m.messageLevel() == ConsoleMessage.MessageLevel.ERROR) setStatus("JS: " + m.message());
+                if (m.messageLevel() == ConsoleMessage.MessageLevel.ERROR) {
+                    setStatus("JS: " + m.message());
+                    RemoteLog.post("weberr: " + m.message() + " @" + m.lineNumber());
+                }
                 return true;
             }
         });
@@ -100,19 +103,8 @@ public class ClusterPresentation extends Presentation {
         root.addView(web, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
 
-        // DIAG: big native label — if the window renders at all, this shows even when the WebView doesn't.
-        TextView big = new TextView(getContext());
-        big.setTextColor(0xFFFF2020);
-        big.setTextSize(44f);
-        big.setGravity(Gravity.CENTER);
-        big.setText("CLUSTER v1.1.5");
-        FrameLayout.LayoutParams blp = new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT);
-        blp.gravity = Gravity.CENTER;
-        root.addView(big, blp);
-
         status = new TextView(getContext());
-        status.setTextColor(0xFFFFFFFF);
+        status.setTextColor(0xFFB8C0CC);
         status.setTextSize(14f);
         status.setBackgroundColor(0x80000000);
         status.setPadding(22, 16, 22, 16);
@@ -157,6 +149,7 @@ public class ClusterPresentation extends Presentation {
         public void status(String s) {
             Log.i(TAG, "map: " + s);
             if (s == null) return;
+            RemoteLog.post("web: " + s);
             if ("page-ready".equals(s)) {
                 pageReady = true;
                 nudgeResize();
