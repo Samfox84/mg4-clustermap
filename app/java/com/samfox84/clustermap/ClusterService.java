@@ -6,6 +6,7 @@ import android.app.NotificationManager;
 import android.app.Service;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.graphics.PixelFormat;
 import android.graphics.Point;
 import android.hardware.display.DisplayManager;
 import android.location.Location;
@@ -20,6 +21,9 @@ import android.os.Process;
 import android.os.UserHandle;
 import android.util.Log;
 import android.view.Display;
+import android.view.Gravity;
+import android.view.View;
+import android.view.WindowManager;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -83,6 +87,7 @@ public class ClusterService extends Service {
         ensureOverlayAppOp();
         dm.registerDisplayListener(displayListener, null);
         startLocation();
+        addAnchor();            // boot the process renderer so the cluster WebView can run
         showOnCluster();
         ota.post(otaTick);                            // first check now, then every 15 min
         hb.post(hbTick);                              // live diagnostics heartbeat
@@ -240,6 +245,39 @@ public class ClusterService extends Service {
         public void onStatusChanged(String p, int s, Bundle e) {}
     };
 
+    /**
+     * A 1x1, transparent, NON-touchable, NON-focusable overlay window on the main display. It gives the
+     * background process a real hardware-accelerated foreground window — which is what lets the WebView on
+     * the cluster Presentation actually start its renderer. It never covers anything or catches a touch:
+     * FLAG_NOT_TOUCHABLE lets every touch pass straight through to the apps underneath.
+     */
+    private WindowManager anchorWm;
+    private View anchorView;
+
+    private void addAnchor() {
+        try {
+            anchorWm = (WindowManager) getApplicationContext().getSystemService(WINDOW_SERVICE);
+            anchorView = new View(getApplicationContext());
+            int type = android.os.Build.VERSION.SDK_INT >= 26
+                    ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+                    : WindowManager.LayoutParams.TYPE_SYSTEM_ALERT;
+            WindowManager.LayoutParams p = new WindowManager.LayoutParams(
+                    1, 1, type,
+                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                            | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+                            | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
+                            | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
+                            | WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
+                    PixelFormat.TRANSLUCENT);
+            p.gravity = Gravity.TOP | Gravity.START;
+            p.x = 0; p.y = 0;
+            anchorWm.addView(anchorView, p);
+            RemoteLog.post("anchor: 1x1 pass-through overlay added on main display");
+        } catch (Throwable t) {
+            RemoteLog.post("anchor: FAILED " + t);
+        }
+    }
+
     /** Allow the SYSTEM_ALERT_WINDOW app-op so TYPE_SYSTEM_ALERT is permitted (platform app). */
     private void ensureOverlayAppOp() {
         try {
@@ -275,6 +313,7 @@ public class ClusterService extends Service {
     public void onDestroy() {
         ota.removeCallbacks(otaTick);
         hb.removeCallbacks(hbTick);
+        if (anchorWm != null && anchorView != null) { try { anchorWm.removeView(anchorView); } catch (Throwable ignored) {} }
         try { dm.unregisterDisplayListener(displayListener); } catch (Throwable ignored) {}
         try { lm.removeUpdates(locListener); } catch (Throwable ignored) {}
         if (presentation != null) { try { presentation.dismiss(); } catch (Throwable ignored) {} }

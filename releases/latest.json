@@ -1,1 +1,1 @@
-{ "version": "1.1.9", "apk": "releases/ClusterMap-1.1.9.apk", "notes": "Fix black cluster: build the WebView and Presentation with the application context (as the Calm Launcher does). Built with the display context the WebView never ran — that was the black. Dropped the wrong FLAG_SECURE guess." }
+{ "version": "1.1.10", "apk": "releases/ClusterMap-1.1.10.apk", "notes": "Invisible 1x1 pass-through anchor window on the main screen to boot the process renderer so the cluster WebView actually runs (does not catch touches or cover anything). WebView resumed explicitly." }

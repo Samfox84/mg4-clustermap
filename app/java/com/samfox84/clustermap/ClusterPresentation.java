@@ -102,6 +102,8 @@ public class ClusterPresentation extends Presentation {
         });
         web.addJavascriptInterface(new Bridge(), "AndroidMap");
         web.loadUrl(url);
+        try { web.resumeTimers(); } catch (Throwable ignored) {}   // make sure JS/timers aren't paused
+        try { web.onResume(); } catch (Throwable ignored) {}
         root.addView(web, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
 
