@@ -1,1 +1,1 @@
-{ "version": "1.1.7", "apk": "releases/ClusterMap-1.1.7.apk", "notes": "Live diagnostics: posts a heartbeat every 10s (plus every event) to the web log, so the cluster state can be watched in real time. Keeps the hardware-acceleration black-screen fix." }
+{ "version": "1.1.8", "apk": "releases/ClusterMap-1.1.8.apk", "notes": "Fix black cluster: the cluster is a SECURE display, so the window is now marked FLAG_SECURE — the display will actually render it and the WebView runs. Keeps HW accel + live log." }
