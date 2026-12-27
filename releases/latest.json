@@ -1,1 +1,1 @@
-{ "version": "1.1.4", "apk": "releases/ClusterMap-1.1.4.apk", "notes": "Adds INTERNAL_SYSTEM_WINDOW — the permission the Calm Launcher uses to render its own map on the cluster from a non-Activity context. This is what gives the service-hosted Presentation a real surface instead of a black window." }
+{ "version": "1.1.5", "apk": "releases/ClusterMap-1.1.5.apk", "notes": "Diagnostic: forces hardware acceleration on the cluster window, paints it green with a big label, map transparent on top — one glance shows whether the window renders and whether the WebView paints." }
