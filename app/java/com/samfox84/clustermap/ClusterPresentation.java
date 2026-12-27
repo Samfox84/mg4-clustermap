@@ -3,11 +3,15 @@ package com.samfox84.clustermap;
 import android.app.Presentation;
 import android.content.Context;
 import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.Display;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.view.WindowManager;
 import android.webkit.ConsoleMessage;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
@@ -49,6 +53,25 @@ public class ClusterPresentation extends Presentation {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+
+        // Shown from a background service (non-Activity context), the default Presentation window
+        // type renders nothing on the MG4 cluster — total black. The Calm Launcher's proven cluster
+        // code solves this with a system window type; this app is platform-signed so it can too.
+        setTitle("Cluster map");
+        setCancelable(false);
+        Window w = getWindow();
+        if (w != null) {
+            try { w.setType(WindowManager.LayoutParams.TYPE_SYSTEM_ALERT); } catch (Throwable ignored) {}
+            try {
+                w.setBackgroundDrawable(new ColorDrawable(0xFF0E1114));
+                w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+                w.setGravity(Gravity.FILL);
+                w.getDecorView().setPadding(0, 0, 0, 0);
+                WindowManager.LayoutParams lp = w.getAttributes();
+                lp.horizontalMargin = 0f; lp.verticalMargin = 0f;
+                w.setAttributes(lp);
+            } catch (Throwable ignored) {}
+        }
 
         FrameLayout root = new FrameLayout(getContext());
         root.setBackgroundColor(0xFF0E1114);

@@ -66,6 +66,7 @@ public class ClusterService extends Service {
         ensurePermission("android.permission.ACCESS_FINE_LOCATION");
         ensurePermission("android.permission.READ_EXTERNAL_STORAGE");
         ensurePermission("android.permission.WRITE_EXTERNAL_STORAGE");
+        ensureOverlayAppOp();
         dm.registerDisplayListener(displayListener, null);
         startLocation();
         showOnCluster();
@@ -221,6 +222,16 @@ public class ClusterService extends Service {
         public void onProviderDisabled(String p) {}
         public void onStatusChanged(String p, int s, Bundle e) {}
     };
+
+    /** Allow the SYSTEM_ALERT_WINDOW app-op so TYPE_SYSTEM_ALERT is permitted (platform app). */
+    private void ensureOverlayAppOp() {
+        try {
+            Object ops = getSystemService(APP_OPS_SERVICE);
+            // OP_SYSTEM_ALERT_WINDOW = 24, MODE_ALLOWED = 0
+            ops.getClass().getMethod("setMode", int.class, int.class, String.class, int.class)
+               .invoke(ops, 24, Process.myUid(), getPackageName(), 0);
+        } catch (Throwable ignored) {}
+    }
 
     private void ensurePermission(String perm) {
         try {
