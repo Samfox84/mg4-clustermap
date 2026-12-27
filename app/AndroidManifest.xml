@@ -15,6 +15,8 @@
     <!-- system window type for the cluster Presentation shown from a background service -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.MANAGE_APP_OPS_MODES" />
+    <!-- THE one the Calm Launcher uses to render on the cluster from a non-Activity context -->
+    <uses-permission android:name="android.permission.INTERNAL_SYSTEM_WINDOW" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
