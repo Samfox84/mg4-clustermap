@@ -47,6 +47,7 @@ public class ClusterService extends Service {
         dm.registerDisplayListener(displayListener, null);
         startLocation();
         showOnCluster();
+        new Thread(new Updater(this), "ota").start();   // silent OTA from GitHub, never blocks the map
     }
 
     private Display findCluster() {
@@ -81,25 +82,28 @@ public class ClusterService extends Service {
         Display cluster = findCluster();
         if (cluster == null) { Log.i(TAG, "no cluster display yet — waiting"); return; }
 
-        String url;
+        String url, boot;
         File map = findMapFile();
         if (map != null) {
             try {
                 if (server != null) server.stop();
                 int port = (server = new TileServer(map, getAssets())).start();
                 url = "http://127.0.0.1:" + port + "/map-vector.html?ax=0.5&ay=0.5";
+                boot = "map: " + map.getName() + " " + (map.length() / (1024 * 1024)) + "MB :" + port;
                 Log.i(TAG, "offline map: " + map.getName() + " (" + (map.length() / (1024 * 1024)) + " MB) on port " + port);
             } catch (Throwable e) {
                 Log.w(TAG, "tileserver failed, raster fallback", e);
                 url = "file:///android_asset/map/index.html";
+                boot = "map: server failed — online fallback";
             }
         } else {
             Log.i(TAG, "no .pmtiles found — online raster fallback (put calm-map.pmtiles in /sdcard/Download)");
             url = "file:///android_asset/map/index.html";
+            boot = "map: none in Download — online fallback";
         }
 
         try {
-            presentation = new ClusterPresentation(this, cluster, url);
+            presentation = new ClusterPresentation(this, cluster, url, boot);
             presentation.onReady = new Runnable() { public void run() { if (haveFix && presentation != null) presentation.setPos(lastLat, lastLon, lastSpd, lastBrg); } };
             presentation.show();
             Log.i(TAG, "map shown on cluster display " + cluster.getDisplayId());

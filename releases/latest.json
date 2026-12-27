@@ -1,1 +1,1 @@
-{ "version": "1.1.0", "apk": "releases/ClusterMap-1.1.0.apk", "notes": "Dark vector map (Calm Launcher style) on the cluster, reading calm-map.pmtiles from Download or CalmMap; live GPS marker; online raster fallback." }
+{ "version": "1.1.1", "apk": "releases/ClusterMap-1.1.1.apk", "notes": "Silent OTA self-update; resize nudge so the cluster map actually draws (fixes black screen); on-screen status line (map file, size, tile count, errors)." }
