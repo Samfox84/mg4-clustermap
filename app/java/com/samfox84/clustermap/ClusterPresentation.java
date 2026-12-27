@@ -62,9 +62,6 @@ public class ClusterPresentation extends Presentation {
         Window w = getWindow();
         if (w != null) {
             try { w.setType(WindowManager.LayoutParams.TYPE_SYSTEM_ALERT); } catch (Throwable ignored) {}
-            // The MG4 cluster is a SECURE display (flags 0xb): it only renders windows that are themselves
-            // marked FLAG_SECURE. Without this the window shows but never draws (black) and the WebView is suspended.
-            try { w.addFlags(WindowManager.LayoutParams.FLAG_SECURE); } catch (Throwable ignored) {}
             // WebView needs a hardware-accelerated window; a service-created Presentation may not get one by default.
             try { w.setFlags(WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED, WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED); } catch (Throwable ignored) {}
             try {
@@ -81,7 +78,9 @@ public class ClusterPresentation extends Presentation {
         FrameLayout root = new FrameLayout(getContext());
         root.setBackgroundColor(0xFF0E1114);
 
-        web = new WebView(getContext());
+        // The WebView MUST use the application context, like the Calm Launcher does. Built with the
+        // Presentation's display context it silently never runs (no surface, no JS) — that was the black.
+        web = new WebView(getContext().getApplicationContext());
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);

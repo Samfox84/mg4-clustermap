@@ -175,7 +175,7 @@ public class ClusterService extends Service {
         }
 
         try {
-            presentation = new ClusterPresentation(this, cluster, url, boot);
+            presentation = new ClusterPresentation(getApplicationContext(), cluster, url, boot);
             presentation.onReady = new Runnable() { public void run() { if (haveFix && presentation != null) presentation.setPos(lastLat, lastLon, lastSpd, lastBrg); } };
             presentation.show();
             lastClusterId = cluster.getDisplayId();

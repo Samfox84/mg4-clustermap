@@ -1,1 +1,1 @@
-{ "version": "1.1.8", "apk": "releases/ClusterMap-1.1.8.apk", "notes": "Fix black cluster: the cluster is a SECURE display, so the window is now marked FLAG_SECURE — the display will actually render it and the WebView runs. Keeps HW accel + live log." }
+{ "version": "1.1.9", "apk": "releases/ClusterMap-1.1.9.apk", "notes": "Fix black cluster: build the WebView and Presentation with the application context (as the Calm Launcher does). Built with the display context the WebView never ran — that was the black. Dropped the wrong FLAG_SECURE guess." }
